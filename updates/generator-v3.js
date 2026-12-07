@@ -17,14 +17,14 @@ generate=(function installNarrative(base, clean, moods) {
    const label='die gemeinsame Zeit mit '+subject;
    return {type:'activity',positive,label,short:'Ich '+verb+' mit '+subject+' '+action+(positive?' und habe diese Zeit als '+evalMatch[1].toLowerCase()+' empfunden':'')+'.',long:[
     'Heute '+verb+' ich mit '+subject+' '+action+'.'+(positive?' Die gemeinsame Zeit habe ich als '+evalMatch[1].toLowerCase()+' empfunden und sie gehört für mich zu den positiven Momenten meines Tages.':''),
-    'Ich '+verb+' heute mit '+subject+' '+action+(positive?' und habe die gemeinsame Zeit als '+evalMatch[1].toLowerCase()+' erlebt. Dieses Erlebnis möchte ich als positiven Teil meines heutigen Tages festhalten.':'.')
+    'Ich '+verb+' heute mit '+subject+' '+action+(positive?' und '+(verb==='habe'?'':'habe ')+'die gemeinsame Zeit als '+evalMatch[1].toLowerCase()+' erlebt. Dieses Erlebnis möchte ich als positiven Teil meines heutigen Tages festhalten.':'.')
    ]};
   }
   m=s.match(/^(?:(?:ich\s+)?(?:mache mir|habe|hatte)\s+)?(?:(?:große|viele|starke)\s+)?(Sorgen|Angst|Ängste)\s+(?:bezüglich|bzgl\.?|wegen|um|vor|hinsichtlich)\s+(?:(?:der|die|dem|das|mein(?:e|em|er|en|es)?)\s+)?(?:(?:Zahlung|Auszahlung|Überweisung)\s+(?:(?:des|von|meines|vom|der|meiner)\s+)?)?(Übergangsgeld(?:es)?|Krankengeld(?:es)?|Arbeitslosengeld(?:es)?|Bürgergeld(?:es)?|Rente)$/i);
   if(m){
    let ben=benefits[m[2].toLowerCase().replace(/geldes$/,'geld')],fear=/angst|ängste/i.test(m[1]), label='die Auszahlung '+ben;
    return {type:'worry',label,short:(fear?'Ich habe Angst wegen der Auszahlung ':'Ich mache mir Sorgen wegen der Auszahlung ')+ben+'.',long:[
-    'Mich beschäftigt die Frage nach der Auszahlung '+ben+'. '+(fear?'Ich habe Angst':'Ich mache mir Sorgen')+' darüber, ob und wann ich das Geld erhalte. Die damit verbundene Ungewissheit ist für mich belastend.',
+    'Mich beschäftigt die Frage nach der Auszahlung '+ben+'. '+(fear?'Ich habe Angst':'Ich mache mir Sorgen')+(fear?', weil ich nicht weiß, ob und wann ich das Geld erhalte.':' darüber, ob und wann ich das Geld erhalte.')+' Die damit verbundene Ungewissheit ist für mich belastend.',
     (fear?'Ich habe Angst':'Ich mache mir Sorgen')+' wegen der Auszahlung '+ben+'. Dabei beschäftigt mich besonders die Ungewissheit, ob und wann ich das Geld erhalte.'
    ]};
   }
@@ -50,12 +50,12 @@ generate=(function installNarrative(base, clean, moods) {
   let suffix=extra.length?' Ich fühlte mich '+(extra.length>1?extra.slice(0,-1).join(', ')+' und '+extra.at(-1):extra[0])+'.':'';
   const compact=distinct.map(x=>x.short).join(' ')+suffix;
   if(compact.length>limit)return base(raw,selected,style,variant,budget,profile);
-  if(style===3||style===1||limit<300)return {text:compact,omitted:0,total:distinct.length,fallback:0};
+  if(style===3||limit<300)return {text:compact,omitted:0,total:distinct.length,fallback:0};
   const positive=distinct.find(x=>x.positive), worry=distinct.find(x=>x.type==='worry'), mixed=!!(positive&&worry);
   function bridge(s,i){if(i===0)return s; if(/^Mich beschäftigt/.test(s))return s.replace(/^Mich beschäftigt/,'Gleichzeitig beschäftigt mich');if(/^Ich mache mir/.test(s))return s.replace(/^Ich mache mir/,'Gleichzeitig mache ich mir');if(/^Ich habe Angst/.test(s))return s.replace(/^Ich habe Angst/,'Gleichzeitig habe ich Angst');return s;}
   let summaries=mixed?[
    'In meinem heutigen Befinden stehen '+positive.label+' als positives Erlebnis und meine Sorgen nebeneinander.',
-   'So gehören heute sowohl '+positive.label+' als auch die Gedanken an '+(worry.label.startsWith('die ')?worry.label.slice(4):'meine Sorgen')+' zu meinem Befinden.',
+   'Für mich war der Tag somit nicht ausschließlich von Sorgen geprägt. Ich habe auch einen schönen Moment erlebt.',
    'Mein heutiges Befinden umfasst damit die schönen Momente des Tages ebenso wie die Dinge, die mich beschäftigen.'
   ]:[''];
   // Each fact is preserved; only whole sentences are added. Choose a fuller
@@ -70,7 +70,9 @@ generate=(function installNarrative(base, clean, moods) {
     if(full.length<=limit)candidates.push(full);
    }
   }
-  let best=candidates.sort((a,b)=>Math.abs(470-a.length)-Math.abs(470-b.length))[0];
+  let ranked=[...new Set(candidates)].sort((a,b)=>Math.abs(470-a.length)-Math.abs(470-b.length));
+  let full=ranked.filter(x=>x.length>=400);
+  let best=full.length?full[variant%full.length]:ranked[0];
   return {text:best,omitted:0,total:distinct.length,fallback:0};
  };
 })(generate,clean,moods);
