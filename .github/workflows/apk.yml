@@ -1,79 +1,90 @@
-name: Kostenfreier APK-Build
+name: Befinden 3.0 – APK und Qualität
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - Befinden_GitHub_Build.zip
-      - .github/workflows/apk.yml
-      - updates/**
+    inputs:
+      model_tests:
+        description: "50 lokale Gemma-Modelltests (HF_TOKEN mit Gemma-Zugriff erforderlich)"
+        type: boolean
+        default: false
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  build:
+  apk:
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Projekt entpacken
-        run: unzip -q Befinden_GitHub_Build.zip -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
           cache-disabled: true
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-          log-accepted-android-sdk-licenses: false
-      - name: Android SDK pruefen
-        run: test -f "$ANDROID_HOME/platforms/android-35/android.jar" && test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
-      - name: Verbesserte Textlogik und Versionsnummer anwenden
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Quellcode und WebView prüfen
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          p=Path('project/app/src/main/assets/generator.js')
-          s=p.read_text()
-          anchor='const api={generate,'
-          assert s.count(anchor)==1
-          p.write_text(s.replace(anchor,Path('updates/generator-v2.js').read_text()+'\n'+Path('updates/generator-v3.js').read_text()+'\n'+anchor))
-          p=Path('project/app/build.gradle')
-          p.write_text(p.read_text().replace("versionCode 1; versionName '1.0'","versionCode 3; versionName '1.2'"))
-          PY
-      - name: Formulierungstests
+          node --check app/src/main/assets/ui.js
+          node quality/check.cjs prepare
+          python3 -m pip install playwright==1.57.0
+          python3 -m playwright install chromium
+          python3 tests/ui_test.py
+      - name: Debug-APK bauen und Signatur prüfen
         run: |
-          node project/tests/generator.test.js
-          node - <<'JS'
-          const assert=require('node:assert/strict');
-          const E=require('./project/app/src/main/assets/generator.js');
-          for(let s=0;s<6;s++)for(let v=0;v<12;v++){
-            const r=E.generate('Katze gespielt, Angst bezüglich Zahlung Krankengeld',[],s,v);
-            assert.equal(r.fallback,0);
-            assert.equal(r.omitted,0);
-            assert.ok(r.text.includes('Krankengeld') && r.text.includes('Katze'));
-            assert.ok(r.text.length<=500 && !r.text.includes('„'));
-          }
-          const examples = ['Ich habe mit Hund gespielt, das war schön. Und ich mache mir Sorgen wegen Übergangsgeld','Mit Katze gespielt, das war schön. Ich mache mir Sorgen wegen Krankengeld'];
-          for (const raw of examples) for (const s of [0,2,4,5]) for(let v=0;v<8;v++){
-            const r=E.generate(raw,[],s,v);
-            assert.ok(r.text.length>=400 && r.text.length<=500,r.text+' ('+r.text.length+')');
-            assert.ok(r.text.includes('schön') && r.text.includes('geld') && r.text.includes('Sorgen'));
-            assert.equal(r.fallback,0);
-            assert.equal(r.omitted,0);
-            assert.ok(/[.!?]$/.test(r.text));
-          }
-          console.log('136 zusätzliche Regressionstests bestanden.');
-          JS
-      - name: APK erstellen und Signatur pruefen
-        working-directory: project
-        run: |
-          gradle --no-daemon :app:assembleDebug
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk ../Mein_taegliches_Befinden.apk
-      - name: APK als Release bereitstellen
+          gradle --no-daemon :app:assembleDebug :quality:compileKotlin
+          cp app/build/outputs/apk/debug/app-debug.apk Mein_taegliches_Befinden_3.0-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Mein_taegliches_Befinden_3.0-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Befinden-3.0-Debug-APK
+          path: Mein_taegliches_Befinden_3.0-debug.apk
+          retention-days: 7
+
+  model-quality:
+    if: github.event.repository.private == false && inputs.model_tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GEMMA_MODEL: ${{ runner.temp }}/gemma3-1b-it-int4.litertlm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Lizenziertes Modell herunterladen
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "apk-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Mein_taegliches_Befinden.apk --title "Mein taegliches Befinden - Version 1.2" --notes "Debug-signierte APK; Android-Geraetetest steht aus."
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          test -n "$HF_TOKEN" || { echo "HF_TOKEN mit freigeschaltetem Gemma-Zugriff fehlt."; exit 1; }
+          curl --fail --silent --show-error --location --retry 2 \
+            -H "Authorization: Bearer $HF_TOKEN" \
+            https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/a9bd85643f05cdb1e5cd5af7ba4e74b0e8210ca0/gemma3-1b-it-int4.litertlm \
+            -o "$GEMMA_MODEL"
+          test "$(stat -c %s "$GEMMA_MODEL")" = 584417280
+      - name: 50 Tagebucheinträge lokal generieren
+        run: |
+          node quality/check.cjs prepare
+          gradle --no-daemon :quality:run
+          node quality/check.cjs report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Gemma-Qualitaetsbericht
+          path: |
+            quality/build/responses.json
+            quality/build/quality-report.json
+          if-no-files-found: warn
+          retention-days: 7

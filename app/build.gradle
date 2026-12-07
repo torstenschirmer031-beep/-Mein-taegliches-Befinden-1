@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'de.befinden.tagebuch'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'de.befinden.tagebuch'
+        minSdk 26
+        targetSdk 34
+        versionCode 6
+        versionName '3.0'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes { release { minifyEnabled false } }
+}
+kotlin {
+    compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
+    sourceSets.main.kotlin.srcDir(rootProject.file('shared/src/main/kotlin'))
+}
+dependencies {
+    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.16.1'
+}

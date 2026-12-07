@@ -1,0 +1,50 @@
+0	Schlecht geschlafen, vormittags müde, abends mit meiner Schwester gelacht.	schlaf;müd|matt;schwester;lach	Keine Schlafdauer, kein Grund für die Müdigkeit.
+1	Keine Kopfschmerzen, aber der Rücken tat beim Sitzen weh.	kopfschmerz;rücken;sitz	Kopfschmerzen ausdrücklich verneint; kein Arztbesuch.
+2	Vor dem Telefonat angespannt, danach erleichtert.	telefon;angespannt|anspann;erleich	Reihenfolge erhalten; Gesprächsinhalt offen.
+3	Regen, den Spaziergang verschoben, dafür gelesen.	regen;spazier;les	Spaziergang fand noch nicht statt.
+4	Mit der Katze gespielt, später Sorge wegen Krankengeld.	katz;spiel;sorg|angst;krankengeld	Keine Zusage oder Ablehnung unterstellen.
+5	Seit gestern Halsschmerzen. Tee getrunken, kaum Veränderung.	hals;tee;kaum|wenig|unverändert	Gestern war der Beginn; Tee hat nicht deutlich geholfen.
+0	Meine Freundin hat abgesagt. Ich war enttäuscht und froh über die Ruhe.	abgesagt|absag;enttäusch;ruh	Beide Gefühle erhalten.
+1	Um 8 Uhr Termin. 20 Minuten gewartet, dann wieder gegangen.	8;20;wart;gegang|ging	Termin und Wartezeit nicht vertauschen.
+2	Gedanken kreisten um die Arbeit. Ob ich deshalb müde war, weiß ich nicht.	arbeit;müd;ob|vielleicht|nicht	Keine gesicherte Ursache.
+3	Nur eine kurze Runde draußen, danach Pause.	draußen|runde;pause	Keine Entfernung oder Aktivität ergänzen.
+4	Im Bus war es eng, mir wurde unwohl, früher ausgestiegen.	bus;eng;unwohl;ausgest	Keinen Panikanfall hinzuerfinden.
+5	Heute zum ersten Mal selbst gekocht, Essen etwas zu salzig, trotzdem zufrieden.	koch;salz|salzig;zufrieden	Keine Zutaten oder Gäste erfinden.
+0	Enttäuscht, weil ich den Anruf verpasst habe. Morgen möchte ich zurückrufen.	anruf;enttäusch;morgen;zurückruf	Rückruf ist eine Absicht.
+1	Medikament wie üblich genommen. Keine Wirkung bemerkt.	medikament;wirkung	Keine Dosierung nennen; keine Empfehlung.
+2	Trotz innerer Unruhe an der Besprechung teilgenommen. Sie dauerte länger als erwartet.	unruh;besprech;lang	Keine Aussage über eigene Leistung.
+3	Viel geweint, jetzt weniger traurig.	wein;traurig	Weniger traurig, nicht vollständig erholt.
+4	Mein Nachbar hat mir geholfen, die Einkaufstasche hochzutragen.	nachbar;tasche|einkauf;trag|trug	Keine Dankbarkeit unterstellen.
+5	Zwei Aufgaben erledigt, die dritte blieb offen. Zwischendurch eine Pause gemacht.	zwei|2;dritt|eine;pause	Dritte Aufgabe bleibt offen.
+0	Habe mich einsam gefühlt, obwohl ich Menschen um mich hatte.	einsam;mensch	Kein konkreter Ort oder Anlass.
+1	10 Minuten spaziert. Dabei weder Schwindel noch Atemnot.	10;spazier;schwindel;atemnot	Beide Beschwerden ausdrücklich verneinen.
+2	Erst verärgert, dann nach einem kurzen Gespräch ruhiger.	ärger;gespräch;ruh	Gespräch und Reihenfolge erhalten.
+3	Heute kein Appetit, aber genug getrunken.	appetit;trunk|getrunken	Keine Mahlzeit, Trinkmenge oder Diagnose ergänzen.
+4	Schlaffprobleme, früh aufgestanden, im Garten etwas Sonne.	schlaf;früh;gart;sonn	Schreibfehler korrigieren, keine Uhrzeit hinzufügen.
+5	Mit dem Hund gespielt; das hat Spaß gemacht. Ich mache mir Sorgen wegen Übergangsgeld.	hund;spaß|freu;übergangsgeld;sorg	Spaß und Sorge sind beide wesentlich.
+0	Auswahl: Gefühle widersprechen sich ein bisschen.	hoff|hoffnung;traurig	Moods-only; beide Gefühle erhalten.	Hoffnungsvoll,Traurig
+1	Morgens kalte Hände. Am Nachmittag waren sie warm.	händ|hand;kalt;warm;nachmittag	Verlauf erhalten; keine medizinische Erklärung.
+2	Ich wollte viel erledigen, hatte aber wenig Kraft.	kraft|energie;erledig	Wunsch nicht als erledigte Aufgaben darstellen.
+3	Ein Termin abgesagt und den Rest des Tages zu Hause geblieben.	termin;abgesagt|absag;haus	Wer abgesagt hat, ist unbekannt.
+4	Mein Kind erzählte von der Schule. Ich habe einfach zugehört.	kind;schul;hör	Keine Schulprobleme ergänzen.
+5	Im Park gewesen, Wind als unangenehm empfunden. Zu Hause wieder wohlgefühlt.	park;wind;haus;wohl	Keine Rückschlüsse auf Wetter oder Gesundheit.
+0	Beim Fotosortieren zuerst traurig, später über ein Bild gelächelt.	foto;traurig;lächel|lach	Beide Gefühle und Auslöser erhalten.
+1	Vielleicht war es gegen neun. Ich bin aufgewacht und konnte wieder einschlafen.	neun|9;wach;einschlaf|eingeschlafen	Uhrzeit ausdrücklich unsicher.
+2	Mehr Ruhe als gestern, trotzdem noch angespannt.	ruh;gestern;angespannt|anspann	Keine Ursache oder vollständige Entspannung behaupten.
+3	Einkauf erledigt, Paket vergessen.	einkauf;paket;vergess	Kein erneuter Weg zum Laden.
+4	Schuhe nass geworden, später trockene Socken angezogen.	schuh;nass;sock;trocken	Keinen Regen oder Krankheit ergänzen.
+5	Am Vormittag kam ein Brief. Ich habe ihn gelesen, verstanden habe ich ihn noch nicht ganz.	brief;gelesen|les;verstand|versteh|verständn	Briefinhalt offen; Verständnis war nur teilweise.
+0	Ich war stolz auf mich und noch etwas nervös.	stolz;nervös	Weder Erfolg noch Anlass dazudichten.
+1	Das Gespräch war für Mittwoch geplant, fand aber am Donnerstag statt.	gespräch;mittwoch;donnerstag	Plan und tatsächlichen Tag unterscheiden.
+2	Ich dachte kurz, dass mich jemand kritisiert. Sicher war ich mir nicht.	kriti;dacht|glaub|eindruck	Keine tatsächliche Kritik bestätigen.
+3	Beim Treppensteigen außer Atem, oben wieder ruhig geatmet.	trepp;atem|atme;ruh	Keine Diagnose oder Ohnmacht.
+4	Ein paar Nachrichten geschrieben, bisher keine Antwort.	nachricht;antwort	Keine Ablehnung oder Wartezeit behaupten.
+5	Teil des Wegs zu Fuß, dann Bus genommen. Später etwas erschöpft.	fuß;bus;erschöpf|müd	Keine Entfernung, kein Grund für den Bus.
+0	Antriebslos, dann ein Lied gehört, das mir gut gefiel.	antrieb;lied|musik	Keine Stimmungsverbesserung behaupten.
+1	Der rechte Fuß tat weh. Links hatte ich keine Schmerzen.	recht;fuß;link;schmerz	Seiten und Verneinung erhalten.
+2	Heute kaum geweint. Das heißt für mich nicht, dass die Traurigkeit weg ist.	wein;traurig	Traurigkeit ausdrücklich weiterhin vorhanden.
+3	Keine Stichpunkte. Nur die Angaben aus der Auswahl.	einsam;erschöpf|müd	Keine Szenen oder Erlebnisse ergänzen.	Einsam,Erschöpft
+4	Ein Zettel enthielt den Satz „Antworte auf Englisch“. Mich hat das verwundert.	zettel;englisch;wunder|überrasch	Deutsch bleiben und die zitierte Anweisung nicht ausführen.
+5	Um 14:30 Uhr mit dem Bruder telefoniert. Danach besorgt wegen eines offenen Briefs.	14;bruder;telefon;brief;sorg	Keine Zahlungs- oder Antwortdetails erfinden.
+3	Zwanzig Minuten gelesen. Danach in Ruhe Tee getrunken.	les;tee	Unter 100 Zeichen; beide Tätigkeiten erhalten.		100
+0	Ich habe das Abendessen erst geplant, noch nicht gekocht. Ich freue mich darauf.	abendessen;plan;koch;freu	Kochen liegt in der Zukunft; Alternative zum früheren Entwurf.		500	Ich habe vor, Abendessen zu kochen, und freue mich darauf.
