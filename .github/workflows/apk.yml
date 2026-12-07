@@ -1,0 +1,39 @@
+name: Kostenfreier APK-Build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - Befinden_GitHub_Build.zip
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Projekt entpacken
+        run: unzip -q Befinden_GitHub_Build.zip -d project
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Formulierungstests
+        run: node project/tests/generator.test.js
+      - name: APK erstellen und Signatur pruefen
+        working-directory: project
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../Mein_taegliches_Befinden.apk
+      - name: APK als Release bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "apk-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Mein_taegliches_Befinden.apk --title "Mein taegliches Befinden - APK" --notes "Debug-signierte APK; Android-Geraetetest steht aus."
