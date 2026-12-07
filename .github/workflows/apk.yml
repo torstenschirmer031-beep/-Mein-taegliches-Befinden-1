@@ -4,12 +4,13 @@ on:
   push:
     paths:
       - Befinden_GitHub_Build.zip
+      - .github/workflows/apk.yml
 permissions:
   contents: write
 jobs:
   build:
     if: github.event.repository.private == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +24,7 @@ jobs:
         with:
           gradle-version: '8.9'
           cache-disabled: true
+      - uses: android-actions/setup-android@v3
       - name: Android SDK
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Formulierungstests
