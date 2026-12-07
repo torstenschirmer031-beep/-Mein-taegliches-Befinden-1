@@ -5,6 +5,7 @@ on:
     paths:
       - Befinden_GitHub_Build.zip
       - .github/workflows/apk.yml
+      - updates/**
 permissions:
   contents: write
 jobs:
@@ -30,8 +31,33 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Android SDK pruefen
         run: test -f "$ANDROID_HOME/platforms/android-35/android.jar" && test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+      - name: Verbesserte Textlogik und Versionsnummer anwenden
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('project/app/src/main/assets/generator.js')
+          s=p.read_text()
+          anchor='const api={generate,'
+          assert s.count(anchor)==1
+          p.write_text(s.replace(anchor,Path('updates/generator-v2.js').read_text()+'\n'+anchor))
+          p=Path('project/app/build.gradle')
+          p.write_text(p.read_text().replace("versionCode 1; versionName '1.0'","versionCode 2; versionName '1.1'"))
+          PY
       - name: Formulierungstests
-        run: node project/tests/generator.test.js
+        run: |
+          node project/tests/generator.test.js
+          node - <<'JS'
+          const assert=require('node:assert/strict');
+          const E=require('./project/app/src/main/assets/generator.js');
+          for(let s=0;s<6;s++)for(let v=0;v<12;v++){
+            const r=E.generate('Katze gespielt, Angst bezüglich Zahlung Krankengeld',[],s,v);
+            assert.equal(r.fallback,0);
+            assert.equal(r.omitted,0);
+            assert.ok(r.text.includes('Krankengeld') && r.text.includes('Katze'));
+            assert.ok(r.text.length<=500 && !r.text.includes('„'));
+          }
+          console.log('72 zusätzliche Regressionstests bestanden.');
+          JS
       - name: APK erstellen und Signatur pruefen
         working-directory: project
         run: |
@@ -41,4 +67,4 @@ jobs:
       - name: APK als Release bereitstellen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "apk-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Mein_taegliches_Befinden.apk --title "Mein taegliches Befinden - APK" --notes "Debug-signierte APK; Android-Geraetetest steht aus."
+        run: gh release create "apk-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Mein_taegliches_Befinden.apk --title "Mein taegliches Befinden - Version 1.1" --notes "Debug-signierte APK; Android-Geraetetest steht aus."
