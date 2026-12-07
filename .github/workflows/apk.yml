@@ -39,9 +39,9 @@ jobs:
           s=p.read_text()
           anchor='const api={generate,'
           assert s.count(anchor)==1
-          p.write_text(s.replace(anchor,Path('updates/generator-v2.js').read_text()+'\n'+anchor))
+          p.write_text(s.replace(anchor,Path('updates/generator-v2.js').read_text()+'\n'+Path('updates/generator-v3.js').read_text()+'\n'+anchor))
           p=Path('project/app/build.gradle')
-          p.write_text(p.read_text().replace("versionCode 1; versionName '1.0'","versionCode 2; versionName '1.1'"))
+          p.write_text(p.read_text().replace("versionCode 1; versionName '1.0'","versionCode 3; versionName '1.2'"))
           PY
       - name: Formulierungstests
         run: |
@@ -56,7 +56,16 @@ jobs:
             assert.ok(r.text.includes('Krankengeld') && r.text.includes('Katze'));
             assert.ok(r.text.length<=500 && !r.text.includes('„'));
           }
-          console.log('72 zusätzliche Regressionstests bestanden.');
+          const examples = ['Ich habe mit Hund gespielt, das war schön. Und ich mache mir Sorgen wegen Übergangsgeld','Mit Katze gespielt, das war schön. Ich mache mir Sorgen wegen Krankengeld'];
+          for (const raw of examples) for (const s of [0,2,4,5]) for(let v=0;v<8;v++){
+            const r=E.generate(raw,[],s,v);
+            assert.ok(r.text.length>=400 && r.text.length<=500,r.text+' ('+r.text.length+')');
+            assert.ok(r.text.includes('schön') && r.text.includes('geld') && r.text.includes('Sorgen'));
+            assert.equal(r.fallback,0);
+            assert.equal(r.omitted,0);
+            assert.ok(/[.!?]$/.test(r.text));
+          }
+          console.log('136 zusätzliche Regressionstests bestanden.');
           JS
       - name: APK erstellen und Signatur pruefen
         working-directory: project
@@ -67,4 +76,4 @@ jobs:
       - name: APK als Release bereitstellen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "apk-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Mein_taegliches_Befinden.apk --title "Mein taegliches Befinden - Version 1.1" --notes "Debug-signierte APK; Android-Geraetetest steht aus."
+        run: gh release create "apk-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Mein_taegliches_Befinden.apk --title "Mein taegliches Befinden - Version 1.2" --notes "Debug-signierte APK; Android-Geraetetest steht aus."
